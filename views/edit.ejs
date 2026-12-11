@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Country</title>
+</head>
+<body>
+    <h1>Add a Country</h1>
+    <form method="POST" action="/editCountry/<%= encodeURIComponent(country.country_id) %>" >
+        <div>
+            <label>Country Name</label>
+            <input type="text" class="form-control" id="country_name" name="country_name" value="<%= country.country_name %>" required><br>
+
+            <label>Popular Site</label>
+            <input type="text" class="form-control" id="popular_site" name="popular_site" value="<%= country.popular_site %>" required><br>
+
+            <label>Capital</label>
+            <input type="text" class="form-control" id="capital" name="capital" value="<%= country.capital %>" required><br>
+
+            <label>Population</label>
+            <input type="text" class="form-control" id="population" name="population" value="<%= country.population //gets fillable database info%>" required><br>
+
+            <label for="visited">Visited?</label>
+            <select class="form-control" id="visited" name="visited">
+                <option value="" <%= country.visited == null ? 'selected' : '' %>>Not specified</option>
+                <option value="Y" <%= country.visited === 'Y' ? 'selected' : '' %>>Yes</option>
+                <option value="N" <%= country.visited === 'N' ? 'selected' : '' %>>No</option>
+            </select><br>
+
+        </div>
+        <button type="submit" class="btn btn-primary">Save Country Changes</button>
+        <a class="btn btn-primary" href="/records">Cancel</a>
+    </form> 
+</body>
+</html>

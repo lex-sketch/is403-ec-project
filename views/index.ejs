@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Country Catalog</title>
+</head>
+<body>
+    <h1>Welcome to the Country Catalog</h1>
+    <img src="/mapsimage.png" alt="mapiconimage" style="max-width: 50%; height: auto;">
+
+    <nav class="navbar bg-body-tertiary">
+        <div>
+            <img >
+            <span class="navbar-brand">Hello</span>
+            <% if (loggedIn) { %>
+            <a href="/logout">Logout</a>
+            <a href="/records">Manage Records</a>
+            <% } else { %>
+            <form action="/login" method="post">
+                <input class="form-control" type="text" id="username" name="username" placeholder="User name" required>
+                <input class="form-control" type="password" id="password" name="password" placeholder="Password" required>
+                <button class="btn btn-primary" type="submit">Submit</button>
+            </form>
+            <% } %>
+        </div>
+    </nav>
+</body>
+</html>

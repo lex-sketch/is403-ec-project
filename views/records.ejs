@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Records</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        #map {
+            height: 400px;
+            width: 100%;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Country List</h1>
+    <a href="/">Return Home</a>
+    <table>
+        <thead>
+            <tr>
+                <th>Country Name</th>
+                <th>Popular Site</th>
+                <th>Capital</th>
+                <th>Population</th>
+                <th>Visited?</th>
+
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <% countries.forEach(country => { %>
+            <tr>
+                <td><%= country.country_name %></td>
+                <td><%= country.popular_site %></td>
+                <td><%= country.capital %></td>
+                <td><%= country.population %></td>
+                <td><%= country.visited %></td>
+
+                <td>
+                    <a href="/editCountry/<%= encodeURIComponent(country.country_id) %>">Edit</a>
+                    <form action="/deleteCountry/<%= encodeURIComponent(country.country_id) %>" method="POST" class="d-inline" onsubmit="return confirm('Delete <%= country.country_name %>?');">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                    <button type="button" class="map-button" data-country="<%= country.country_name %>">Map</button>
+                </td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+    <a class="btn btn-success" href="/addCountry">Add Country</a>
+
+    <p id="status" role="status"></p>
+    <h2 id="countryName"></h2>
+    <div id="map" aria-label="Map showing the selected country"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let map;
+        let marker;
+
+        document.querySelectorAll(".map-button").forEach(button => {
+            button.addEventListener("click", async () => {
+                const country = button.dataset.country;
+                const status = document.getElementById("status");
+                const mapDiv = document.getElementById("map");
+
+                status.textContent = "Loading map...";
+
+                try {
+                    const response = await fetch(
+                        "/api/country?country=" + encodeURIComponent(country)
+                    );
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || "Could not load map");
+                    }
+
+                    document.getElementById("countryName").textContent =
+                        `Map of ${data.name}`;
+                    mapDiv.style.display = "block";
+
+                    if (!map) {
+                        map = L.map("map");
+
+                        L.tileLayer(
+                            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                            {
+                                maxZoom: 19,
+                                attribution: "&copy; OpenStreetMap contributors"
+                            }
+                        ).addTo(map);
+                    }
+
+                    map.setView([data.lat, data.lon], data.zoom);
+                    map.invalidateSize();
+
+                    if (marker) map.removeLayer(marker);
+
+                    marker = L.marker([data.lat, data.lon])
+                        .addTo(map)
+                        .bindPopup(data.name)
+                        .openPopup();
+
+                    status.textContent = "";
+                    mapDiv.scrollIntoView({ behavior: "smooth" });
+                } catch (error) {
+                    status.textContent = error.message;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
